@@ -207,7 +207,8 @@ img { display: block; max-width: 100%; height: auto; }
   cursor: pointer;
 }
 .qty button:disabled { color: var(--ink-faint); cursor: default; }
-.qty output { min-width: 36px; text-align: center; font-family: "Noto Serif KR", serif; font-size: 16px; font-variant-numeric: lining-nums tabular-nums; }
+.reserve-form .qty input { width: 52px; padding: 6px 0; border: 0; border-radius: 0; background: none; text-align: center; font-family: "Noto Serif KR", serif; font-size: 16px; font-variant-numeric: lining-nums tabular-nums; color: var(--ink); }
+.reserve-form .qty input:focus { outline: none; background: none; box-shadow: inset 0 -1px 0 var(--ink-soft); }
 
 .consent {
   margin: 4px 0 22px;
@@ -368,7 +369,7 @@ img { display: block; max-width: 100%; height: auto; }
         <div class="qty-row">
           <div class="qty">
             <button type="button" data-step="-1" aria-label="수량 줄이기">−</button>
-            <output id="qty-out" aria-live="polite">1</output>
+            <input id="qty-in" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="1" aria-label="수량" autocomplete="off">
             <button type="button" data-step="1" aria-label="수량 늘리기">+</button>
           </div>
           <div class="qty-amount" aria-live="polite">
@@ -442,7 +443,7 @@ img { display: block; max-width: 100%; height: auto; }
     // 예약 접수처: 구글 시트에 붙인 앱스크립트 웹 앱 주소. 만드는 방법은 apps-script/README.md 참고.
     // 비어 있으면 미리보기 모드(아무 데도 보내지 않음).
     const FORM_ENDPOINT = 'https://script.google.com/macros/s/AKfycbw1pR2GG-BOfHb2k4K2460hbghuFHCuO1pHHTPGsibbW20CIww6aP5tkktRvmPKbFziPg/exec';
-    const PRICE = 13000, SHIPPING = 3000, MAX_QTY = 10;
+    const PRICE = 13000, SHIPPING = 3000;
 
     // ---- 샘플 캐러셀
     const track = document.getElementById('sample-track');
@@ -470,7 +471,7 @@ img { display: block; max-width: 100%; height: auto; }
     const nameEl = document.getElementById('name');
     const p1 = document.getElementById('phone1');
     const p2 = document.getElementById('phone2');
-    const qtyOut = document.getElementById('qty-out');
+    const qtyIn = document.getElementById('qty-in');
     const qtyBtns = form.querySelectorAll('.qty button');
     const won = n => n.toLocaleString('ko-KR') + '원';
     let qty = 1;
@@ -489,18 +490,31 @@ img { display: block; max-width: 100%; height: auto; }
     });
 
     function renderQty() {
-      qtyOut.textContent = qty;
+      if (document.activeElement !== qtyIn) qtyIn.value = qty;
       qtyBtns[0].disabled = qty <= 1;
-      qtyBtns[1].disabled = qty >= MAX_QTY;
       const pk = pickupEl.checked;
       document.getElementById('amount').textContent = won(amountOf(qty, pk));
       document.getElementById('amount-detail').textContent =
         `13,000원 × ${qty}` + (pk ? ' · 택배비 없음' : ' + 택배비 3,000원');
     }
     qtyBtns.forEach(btn => btn.addEventListener('click', () => {
-      qty = Math.min(MAX_QTY, Math.max(1, qty + Number(btn.dataset.step)));
+      qty = Math.min(999, Math.max(1, qty + Number(btn.dataset.step)));
+      qtyIn.value = qty;
       renderQty();
     }));
+    // 수량 직접 입력: 숫자만, 비우거나 0이면 칸을 벗어날 때 1로
+    qtyIn.addEventListener('input', () => {
+      qtyIn.value = qtyIn.value.replace(/\D/g, '').slice(0, 3);
+      const n = parseInt(qtyIn.value, 10);
+      if (n >= 1) { qty = n; renderQty(); }
+    });
+    qtyIn.addEventListener('blur', () => {
+      const n = parseInt(qtyIn.value, 10);
+      qty = n >= 1 ? n : 1;
+      qtyIn.value = qty;
+      renderQty();
+    });
+    qtyIn.addEventListener('focus', () => qtyIn.select());
     renderQty();
 
     // 연락처: 숫자만, 칸마다 네 자리, 다 차면 다음 칸으로

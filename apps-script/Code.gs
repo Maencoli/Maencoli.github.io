@@ -7,7 +7,7 @@
 
 const SHEET_NAME = '2027 예약';
 const HEADERS = ['접수 시각', '성함', '연락처', '주소', '수량', '수령 방법', '금액', '남길 말', '알게 된 경로·추천인'];
-const MAX_QTY = 10;
+const MAX_QTY = 999;
 const PRICE = 13000;
 const SHIPPING = 3000;
 
