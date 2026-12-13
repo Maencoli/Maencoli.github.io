@@ -125,13 +125,16 @@ img { display: block; max-width: 100%; height: auto; }
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
   border-radius: 14px;
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto;
 }
 .real-track::-webkit-scrollbar { display: none; }
 .real-photo { position: relative; flex: 0 0 100%; margin: 0; scroll-snap-align: center; }
 .real img { display: block; width: 100%; max-width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; -webkit-user-drag: none; user-select: none; }
 .real-photo figcaption {
   position: absolute; left: 0; right: 0; bottom: 0;
-  padding: 28px 16px 14px;
+  padding: 24px 12px 10px;
   background: linear-gradient(to top, rgba(26,24,20,.55), rgba(26,24,20,0));
   color: #fff; font-size: 13px; font-weight: 400; letter-spacing: 0.04em;
   text-shadow: 0 1px 2px rgba(0,0,0,.25);
