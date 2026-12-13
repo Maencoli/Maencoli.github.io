@@ -76,6 +76,7 @@ img { display: block; max-width: 100%; height: auto; }
 .reserve-desc { margin: 0; font-size: 13px; font-weight: 300; line-height: 2; color: var(--ink-soft); }
 .reserve-deadline { display: inline-block; margin: 16px 0 0; padding: 6px 14px; border-radius: 999px; background: var(--warm); font-size: 13px; font-weight: 300; color: var(--ink); }
 .reserve-deadline b { font-weight: 400; }
+.reserve-closed { margin: 0 0 32px; }
 .closed-insta { display: inline-block; margin-top: 22px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); font-size: 13px; font-weight: 300; color: var(--ink); text-decoration: none; }
 .closed-pill { display: inline-block; margin: 16px 0 0; padding: 6px 14px; border-radius: 999px; background: var(--warm); font-size: 13px; font-weight: 300; color: var(--ink); }
 
@@ -338,6 +339,12 @@ img { display: block; max-width: 100%; height: auto; }
       <p class="reserve-deadline">예약은 <b>12월 16일(수)</b>까지 받아요.</p>
     </div>
 
+    <div class="reserve-done reserve-closed" id="reserve-closed" hidden>
+      <p class="reserve-done-title">Thank you</p>
+      <p>기린은 목이 길다 2027 달력에 관심 가져주셔서 감사합니다.<br>2028년 달력으로 다시 만나요!</p>
+      <a class="closed-insta" href="https://www.instagram.com/maencoli/" target="_blank" rel="noopener noreferrer">새 소식은 인스타그램 @maencoli</a>
+    </div>
+
     <section class="sample" aria-label="달력 샘플">
       <div class="sample-track" id="sample-track">
         <figure><img src="image/cal-2027-cover.jpg" alt="2027 달력 표지 샘플" draggable="false"><figcaption>cover</figcaption></figure>
@@ -348,12 +355,6 @@ img { display: block; max-width: 100%; height: auto; }
       <div class="sample-dots" id="sample-dots"></div>
       <p class="sample-note">샘플 이미지예요 · 옆으로 넘겨보세요</p>
     </section>
-
-    <div class="reserve-done reserve-closed" id="reserve-closed" hidden>
-      <p class="reserve-done-title">Thank you</p>
-      <p>기린은 목이 길다 2027 달력에 관심 가져주셔서 감사합니다.<br>2028년 달력으로 다시 만나요!</p>
-      <a class="closed-insta" href="https://www.instagram.com/maencoli/" target="_blank" rel="noopener noreferrer">새 소식은 인스타그램 @maencoli</a>
-    </div>
 
     <section class="real" aria-label="실물 사진">
       <p class="real-title">실물은 이런 느낌이에요</p>
@@ -370,7 +371,6 @@ img { display: block; max-width: 100%; height: auto; }
       <div class="sample-dots" id="real-dots"></div>
       <p class="real-desc">작은 탁상 달력이에요.<br>한 달에 한 장씩 넘기며 계절에 맞는 그림을 만나보세요.</p>
     </section>
-
 
     <h2 class="form-title" id="form-title">예약 정보</h2>
     <form class="reserve-form" id="reserve-form" novalidate aria-labelledby="form-title">
