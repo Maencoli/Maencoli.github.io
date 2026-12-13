@@ -118,9 +118,17 @@ img { display: block; max-width: 100%; height: auto; }
 .sample-dots button[aria-current="true"] { opacity: 1; background: var(--ink); transform: scale(1.15); }
 .sample-note { margin: 8px 0 0; text-align: center; font-size: 11px; font-weight: 300; color: var(--ink-faint); }
 .real { margin: 0 0 36px; text-align: center; }
-.real-photo { position: relative; margin: 0; border-radius: 14px; overflow: hidden; }
-.real-photo + .real-photo { margin-top: 12px; }
-.real img { display: block; width: 100%; max-width: 100%; height: auto; -webkit-user-drag: none; user-select: none; }
+.real-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 14px;
+}
+.real-track::-webkit-scrollbar { display: none; }
+.real-photo { position: relative; flex: 0 0 100%; margin: 0; scroll-snap-align: center; }
+.real img { display: block; width: 100%; max-width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; -webkit-user-drag: none; user-select: none; }
 .real-photo figcaption {
   position: absolute; left: 0; right: 0; bottom: 0;
   padding: 28px 16px 14px;
@@ -336,14 +344,17 @@ img { display: block; max-width: 100%; height: auto; }
 
     <section class="real" aria-label="실물 사진">
       <p class="real-title">실물은 이런 느낌이에요</p>
-      <figure class="real-photo">
-        <img src="image/cal-real-2026.jpg" alt="2026 기목길 탁상 달력 12월 실물 사진" loading="lazy" draggable="false">
-        <figcaption>2026 기목길 달력</figcaption>
-      </figure>
-      <figure class="real-photo">
-        <img src="image/cal-real.jpg" alt="2022, 2023 기목길 탁상 달력 실물 사진" loading="lazy" draggable="false">
-        <figcaption>2022, 2023 기목길 달력</figcaption>
-      </figure>
+      <div class="real-track" id="real-track">
+        <figure class="real-photo">
+          <img src="image/cal-real-2026.jpg" alt="2026 기목길 탁상 달력 12월 실물 사진" loading="lazy" draggable="false">
+          <figcaption>2026 기목길 달력</figcaption>
+        </figure>
+        <figure class="real-photo">
+          <img src="image/cal-real.jpg" alt="2022, 2023 기목길 탁상 달력 실물 사진" loading="lazy" draggable="false">
+          <figcaption>2022, 2023 기목길 달력</figcaption>
+        </figure>
+      </div>
+      <div class="sample-dots" id="real-dots"></div>
       <p class="real-desc">작은 탁상 달력이에요.<br>한 달에 한 장씩 넘기며 계절에 맞는 그림을 만나보세요.</p>
     </section>
 
@@ -467,25 +478,27 @@ img { display: block; max-width: 100%; height: auto; }
     const FORM_ENDPOINT = 'https://script.google.com/macros/s/AKfycbw1pR2GG-BOfHb2k4K2460hbghuFHCuO1pHHTPGsibbW20CIww6aP5tkktRvmPKbFziPg/exec';
     const PRICE = 13000, SHIPPING = 3000;
 
-    // ---- 샘플 캐러셀
-    const track = document.getElementById('sample-track');
-    const dotsBox = document.getElementById('sample-dots');
-    const slides = [...track.children];
-    slides.forEach((_, i) => {
-      const d = document.createElement('button');
-      d.type = 'button';
-      d.setAttribute('aria-label', (i + 1) + '번째 샘플');
-      d.addEventListener('click', () => track.scrollTo({ left: track.clientWidth * i, behavior: 'smooth' }));
-      dotsBox.appendChild(d);
-    });
-    const dots = [...dotsBox.children];
-    const markDot = () => {
-      const i = Math.round(track.scrollLeft / track.clientWidth);
-      dots.forEach((d, k) => d.setAttribute('aria-current', k === i ? 'true' : 'false'));
-    };
-    track.addEventListener('scroll', markDot, { passive: true });
-    markDot();
-    track.addEventListener('contextmenu', e => { if (e.target.tagName === 'IMG') e.preventDefault(); });
+    // ---- 넘겨보는 사진(샘플 이미지, 실물 사진)
+    function setupCarousel(track, dotsBox, label) {
+      const slides = [...track.children];
+      slides.forEach((_, i) => {
+        const d = document.createElement('button');
+        d.type = 'button';
+        d.setAttribute('aria-label', (i + 1) + '번째 ' + label);
+        d.addEventListener('click', () => track.scrollTo({ left: track.clientWidth * i, behavior: 'smooth' }));
+        dotsBox.appendChild(d);
+      });
+      const dots = [...dotsBox.children];
+      const markDot = () => {
+        const i = Math.round(track.scrollLeft / track.clientWidth);
+        dots.forEach((d, k) => d.setAttribute('aria-current', k === i ? 'true' : 'false'));
+      };
+      track.addEventListener('scroll', markDot, { passive: true });
+      markDot();
+      track.addEventListener('contextmenu', e => { if (e.target.tagName === 'IMG') e.preventDefault(); });
+    }
+    setupCarousel(document.getElementById('sample-track'), document.getElementById('sample-dots'), '샘플');
+    setupCarousel(document.getElementById('real-track'), document.getElementById('real-dots'), '실물 사진');
 
     // ---- 폼
     const form = document.getElementById('reserve-form');
