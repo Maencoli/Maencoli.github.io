@@ -307,6 +307,7 @@ img { display: block; max-width: 100%; height: auto; }
 .notice-list a { color: var(--ink); border-bottom: 1px solid var(--ink-faint); text-decoration: none; }
 .done-pay { margin: 22px auto 0; padding: 16px; max-width: 340px; background: var(--warm); border-radius: 12px; }
 .done-pay p { font-size: 13px; line-height: 1.9; color: var(--ink-soft); }
+.done-copy { margin-top: 10px; background: #fff; }
 .done-pay-amount b { font-size: 18px; font-weight: 400; color: var(--ink); margin-left: 6px; font-variant-numeric: lining-nums; }
 .reserve-done-title { margin: 0 0 14px; font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-size: 28px; }
 .reserve-done p { margin: 0; font-size: 14px; font-weight: 300; line-height: 2.1; }
@@ -460,6 +461,7 @@ img { display: block; max-width: 100%; height: auto; }
       <div class="done-pay">
         <p class="done-pay-amount">입금하실 금액 <b id="done-amount"></b></p>
         <p>신한은행 110-385-897937 · 예금주 오민아</p>
+        <button type="button" class="copy done-copy" id="copy-acct-done">계좌번호 복사</button>
       </div>
       <p class="summary" id="done-summary"></p>
     </div>
@@ -579,12 +581,15 @@ img { display: block; max-width: 100%; height: auto; }
     nameEl.addEventListener('input', () => nameEl.classList.remove('invalid'));
     addressEl.addEventListener('input', () => addressEl.classList.remove('invalid'));
     messageEl.addEventListener('input', () => messageEl.classList.remove('invalid'));
-    document.getElementById('copy-acct').addEventListener('click', async (e) => {
+    async function copyAccount(e) {
+      const btn = e.currentTarget, label = btn.textContent;
       const text = '신한은행 110-385-897937';
       try { await navigator.clipboard.writeText(text); }
       catch { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
-      e.target.textContent = '복사됨'; setTimeout(() => e.target.textContent = '복사', 1500);
-    });
+      btn.textContent = '복사됨'; setTimeout(() => btn.textContent = label, 1500);
+    }
+    document.getElementById('copy-acct').addEventListener('click', copyAccount);
+    document.getElementById('copy-acct-done').addEventListener('click', copyAccount);
     form.addEventListener('input', () => { if (!form.querySelector('.reserve-submit').disabled) status.textContent = ''; });
     form.addEventListener('change', () => { if (!form.querySelector('.reserve-submit').disabled) status.textContent = ''; });
 
