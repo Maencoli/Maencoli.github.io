@@ -76,7 +76,8 @@ img { display: block; max-width: 100%; height: auto; }
 .reserve-desc { margin: 0; font-size: 13px; font-weight: 300; line-height: 2; color: var(--ink-soft); }
 .reserve-deadline { display: inline-block; margin: 16px 0 0; padding: 6px 14px; border-radius: 999px; background: var(--warm); font-size: 13px; font-weight: 300; color: var(--ink); }
 .reserve-deadline b { font-weight: 400; }
-.reserve-closed { margin: 28px 0 0; padding: 40px 20px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; font-size: 15px; font-weight: 300; line-height: 2.1; color: var(--ink); }
+.closed-insta { display: inline-block; margin-top: 22px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); font-size: 13px; font-weight: 300; color: var(--ink); text-decoration: none; }
+.closed-pill { display: inline-block; margin: 16px 0 0; padding: 6px 14px; border-radius: 999px; background: var(--warm); font-size: 13px; font-weight: 300; color: var(--ink); }
 
 /* sample carousel */
 .sample { margin: 0 -20px 36px; }
@@ -335,7 +336,6 @@ img { display: block; max-width: 100%; height: auto; }
       <h1 class="reserve-title">기린은 목이 길다 <span class="reserve-year">2027</span> 예약</h1>
       <p class="reserve-desc">기린은 목이 길다 2027 달력에 관심을 가져주셔서 감사합니다.<br>2027년은 기린과 친구들의 사계절 프랑스 여행에 함께해 보세요!</p>
       <p class="reserve-deadline">예약은 <b>12월 16일(수)</b>까지 받아요.</p>
-      <p class="reserve-closed" id="reserve-closed" hidden>기린은 목이 길다 2027 달력에 관심 가져주셔서 감사합니다.<br>2028년 달력으로 다시 만나요!</p>
     </div>
 
     <section class="sample" aria-label="달력 샘플">
@@ -348,6 +348,12 @@ img { display: block; max-width: 100%; height: auto; }
       <div class="sample-dots" id="sample-dots"></div>
       <p class="sample-note">샘플 이미지예요 · 옆으로 넘겨보세요</p>
     </section>
+
+    <div class="reserve-done reserve-closed" id="reserve-closed" hidden>
+      <p class="reserve-done-title">Thank you</p>
+      <p>기린은 목이 길다 2027 달력에 관심 가져주셔서 감사합니다.<br>2028년 달력으로 다시 만나요!</p>
+      <a class="closed-insta" href="https://www.instagram.com/maencoli/" target="_blank" rel="noopener noreferrer">새 소식은 인스타그램 @maencoli</a>
+    </div>
 
     <section class="real" aria-label="실물 사진">
       <p class="real-title">실물은 이런 느낌이에요</p>
@@ -475,7 +481,9 @@ img { display: block; max-width: 100%; height: auto; }
     const isClosed = () => Date.now() >= CLOSE_AT || location.hash === '#closed';
     function showClosed() {
       document.querySelector('.reserve-title').innerHTML = '기린은 목이 길다 <span class="reserve-year">2027</span>';
-      ['.reserve-desc', '.reserve-deadline', '.sample', '.real', '#form-title', '#reserve-form', '#reserve-done']
+      const dl = document.querySelector('.reserve-deadline');
+      if (dl) dl.textContent = '2027 달력 예약이 마감되었어요';
+      ['.reserve-desc', '.sample-note', '.real', '#form-title', '#reserve-form', '#reserve-done']
         .forEach(sel => { const el = document.querySelector(sel); if (el) el.hidden = true; });
       document.getElementById('reserve-closed').hidden = false;
     }
