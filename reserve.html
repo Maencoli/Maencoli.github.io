@@ -74,6 +74,9 @@ img { display: block; max-width: 100%; height: auto; }
 }
 .reserve-year { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.25em; font-weight: 500; letter-spacing: 0.02em; font-variant-numeric: lining-nums; }
 .reserve-desc { margin: 0; font-size: 13px; font-weight: 300; line-height: 2; color: var(--ink-soft); }
+.reserve-deadline { display: inline-block; margin: 16px 0 0; padding: 6px 14px; border-radius: 999px; background: var(--warm); font-size: 13px; font-weight: 300; color: var(--ink); }
+.reserve-deadline b { font-weight: 400; }
+.reserve-closed { margin: 28px 0 0; padding: 40px 20px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; font-size: 15px; font-weight: 300; line-height: 2.1; color: var(--ink); }
 
 /* sample carousel */
 .sample { margin: 0 -20px 36px; }
@@ -315,6 +318,8 @@ img { display: block; max-width: 100%; height: auto; }
       <p class="reserve-eyebrow">돌아온 기목길 달력!</p>
       <h1 class="reserve-title">기린은 목이 길다 <span class="reserve-year">2027</span> 예약</h1>
       <p class="reserve-desc">기린은 목이 길다 2027 달력에 관심을 가져주셔서 감사합니다.<br>2027년은 기린과 친구들의 사계절 프랑스 여행에 함께해 보세요!</p>
+      <p class="reserve-deadline">예약은 <b>12월 16일(수)</b>까지 받아요.</p>
+      <p class="reserve-closed" id="reserve-closed" hidden>기린은 목이 길다 2027 달력에 관심 가져주셔서 감사합니다.<br>2028년 달력으로 다시 만나요!</p>
     </div>
 
     <section class="sample" aria-label="달력 샘플">
@@ -440,6 +445,18 @@ img { display: block; max-width: 100%; height: auto; }
   </main>
 
   <script>
+    // 예약 마감: 2026년 12월 16일(수) 밤 12시(한국 시간)가 지나면 마감 안내로 바뀌어요.
+    // 주소 끝에 #closed 를 붙이면 마감 화면을 미리 볼 수 있어요.
+    const CLOSE_AT = Date.parse('2026-12-17T00:00:00+09:00');
+    const isClosed = () => Date.now() >= CLOSE_AT || location.hash === '#closed';
+    function showClosed() {
+      document.querySelector('.reserve-title').innerHTML = '기린은 목이 길다 <span class="reserve-year">2027</span>';
+      ['.reserve-desc', '.reserve-deadline', '.sample', '.real', '#form-title', '#reserve-form', '#reserve-done']
+        .forEach(sel => { const el = document.querySelector(sel); if (el) el.hidden = true; });
+      document.getElementById('reserve-closed').hidden = false;
+    }
+    if (isClosed()) showClosed();
+    window.addEventListener('hashchange', () => { if (isClosed()) showClosed(); });
     // 예약 접수처: 구글 시트에 붙인 앱스크립트 웹 앱 주소. 만드는 방법은 apps-script/README.md 참고.
     // 비어 있으면 미리보기 모드(아무 데도 보내지 않음).
     const FORM_ENDPOINT = 'https://script.google.com/macros/s/AKfycbw1pR2GG-BOfHb2k4K2460hbghuFHCuO1pHHTPGsibbW20CIww6aP5tkktRvmPKbFziPg/exec';
@@ -546,6 +563,7 @@ img { display: block; max-width: 100%; height: auto; }
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (isClosed()) { showClosed(); window.scrollTo(0, 0); return; }
       const name = nameEl.value.trim();
       if (!name) return showError('이름을 적어주세요.', nameEl);
       if (!/^\d{4}$/.test(p1.value)) return showError('연락처 가운데 네 자리를 적어주세요.', p1);
