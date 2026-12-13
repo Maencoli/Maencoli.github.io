@@ -274,6 +274,9 @@ img { display: block; max-width: 100%; height: auto; }
 }
 .pickup input { margin: 3px 0 0; width: 16px; height: 16px; accent-color: var(--ink); flex: 0 0 auto; }
 .pickup:has(input:checked) { border-style: solid; border-color: var(--ink-soft); background: var(--paper); }
+.field > .pickup.pickup-inline { display: flex; margin: 10px 0 0; font-size: 16px; }
+#address-field.is-off textarea { opacity: 0.45; }
+#address-field.is-off > label .req { visibility: hidden; }
 .hint { margin: -4px 2px 10px; font-size: 13px; font-weight: 300; line-height: 1.7; color: var(--ink-soft); }
 .notice {
   margin: 4px 0 18px;
@@ -386,6 +389,10 @@ img { display: block; max-width: 100%; height: auto; }
         <label for="address">받으실 주소<span class="req">*</span></label>
         <p class="hint" id="address-hint">택배를 받을 수 있는 주소로 정확하게 적어주세요.</p>
         <textarea id="address" name="address" rows="2" maxlength="300" autocomplete="street-address" placeholder="도로명 주소, 동·호수까지 적어주세요" aria-describedby="address-hint"></textarea>
+        <label class="pickup pickup-inline">
+          <input type="checkbox" id="pickup">
+          <span>택배 말고 다른 방법으로 받고 싶어요 <span class="opt">(택배비 3,000원 제외)</span></span>
+        </label>
       </div>
 
       <div class="field">
@@ -403,11 +410,6 @@ img { display: block; max-width: 100%; height: auto; }
           </div>
         </div>
       </div>
-
-      <label class="pickup">
-        <input type="checkbox" id="pickup">
-        <span>택배 말고 다른 방법으로 받고 싶어요 <span class="opt">(택배비 3,000원 제외)</span></span>
-      </label>
 
       <div class="field">
         <label for="message">남길 말 <span class="opt" id="message-opt">(선택)</span><span class="req" id="message-req" hidden>*</span></label>
@@ -519,7 +521,8 @@ img { display: block; max-width: 100%; height: auto; }
     const amountOf = (q, pk) => PRICE * q + (pk ? 0 : SHIPPING);
     pickupEl.addEventListener('change', () => {
       const pk = pickupEl.checked;
-      document.getElementById('address-field').hidden = pk;
+      addressEl.disabled = pk;
+      document.getElementById('address-field').classList.toggle('is-off', pk);
       document.getElementById('message-opt').hidden = pk;
       document.getElementById('message-req').hidden = !pk;
       addressEl.classList.remove('invalid');
