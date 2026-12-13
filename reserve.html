@@ -74,6 +74,9 @@ img { display: block; max-width: 100%; height: auto; }
 }
 .reserve-year { font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.25em; font-weight: 500; letter-spacing: 0.02em; font-variant-numeric: lining-nums; }
 .reserve-desc { margin: 0; font-size: 13px; font-weight: 300; line-height: 2; color: var(--ink-soft); }
+.reserve-deadline { display: inline-block; margin: 16px 0 0; padding: 6px 14px; border-radius: 999px; background: var(--warm); font-size: 13px; font-weight: 300; color: var(--ink); }
+.reserve-deadline b { font-weight: 400; }
+.reserve-closed { margin: 28px 0 0; padding: 40px 20px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; font-size: 15px; font-weight: 300; line-height: 2.1; color: var(--ink); }
 
 /* sample carousel */
 .sample { margin: 0 -20px 36px; }
@@ -115,11 +118,23 @@ img { display: block; max-width: 100%; height: auto; }
 .sample-dots button[aria-current="true"] { opacity: 1; background: var(--ink); transform: scale(1.15); }
 .sample-note { margin: 8px 0 0; text-align: center; font-size: 11px; font-weight: 300; color: var(--ink-faint); }
 .real { margin: 0 0 36px; text-align: center; }
-.real-photo { position: relative; margin: 0; border-radius: 14px; overflow: hidden; }
-.real img { display: block; width: 100%; max-width: 100%; height: auto; -webkit-user-drag: none; user-select: none; }
+.real-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 14px;
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto;
+}
+.real-track::-webkit-scrollbar { display: none; }
+.real-photo { position: relative; flex: 0 0 100%; margin: 0; scroll-snap-align: center; }
+.real img { display: block; width: 100%; max-width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; -webkit-user-drag: none; user-select: none; }
 .real-photo figcaption {
   position: absolute; left: 0; right: 0; bottom: 0;
-  padding: 28px 16px 14px;
+  padding: 24px 12px 10px;
   background: linear-gradient(to top, rgba(26,24,20,.55), rgba(26,24,20,0));
   color: #fff; font-size: 13px; font-weight: 400; letter-spacing: 0.04em;
   text-shadow: 0 1px 2px rgba(0,0,0,.25);
@@ -207,7 +222,8 @@ img { display: block; max-width: 100%; height: auto; }
   cursor: pointer;
 }
 .qty button:disabled { color: var(--ink-faint); cursor: default; }
-.qty output { min-width: 36px; text-align: center; font-family: "Noto Serif KR", serif; font-size: 16px; font-variant-numeric: lining-nums tabular-nums; }
+.reserve-form .qty input { width: 52px; padding: 6px 0; border: 0; border-radius: 0; background: none; text-align: center; font-family: "Noto Serif KR", serif; font-size: 16px; font-variant-numeric: lining-nums tabular-nums; color: var(--ink); }
+.reserve-form .qty input:focus { outline: none; background: none; box-shadow: inset 0 -1px 0 var(--ink-soft); }
 
 .consent {
   margin: 4px 0 22px;
@@ -258,6 +274,9 @@ img { display: block; max-width: 100%; height: auto; }
 }
 .pickup input { margin: 3px 0 0; width: 16px; height: 16px; accent-color: var(--ink); flex: 0 0 auto; }
 .pickup:has(input:checked) { border-style: solid; border-color: var(--ink-soft); background: var(--paper); }
+.field > .pickup.pickup-inline { display: flex; margin: 10px 0 0; font-size: 16px; }
+#address-field.is-off textarea { opacity: 0.45; }
+#address-field.is-off > label .req { visibility: hidden; }
 .hint { margin: -4px 2px 10px; font-size: 13px; font-weight: 300; line-height: 1.7; color: var(--ink-soft); }
 .notice {
   margin: 4px 0 18px;
@@ -314,6 +333,8 @@ img { display: block; max-width: 100%; height: auto; }
       <p class="reserve-eyebrow">돌아온 기목길 달력!</p>
       <h1 class="reserve-title">기린은 목이 길다 <span class="reserve-year">2027</span> 예약</h1>
       <p class="reserve-desc">기린은 목이 길다 2027 달력에 관심을 가져주셔서 감사합니다.<br>2027년은 기린과 친구들의 사계절 프랑스 여행에 함께해 보세요!</p>
+      <p class="reserve-deadline">예약은 <b>12월 16일(수)</b>까지 받아요.</p>
+      <p class="reserve-closed" id="reserve-closed" hidden>기린은 목이 길다 2027 달력에 관심 가져주셔서 감사합니다.<br>2028년 달력으로 다시 만나요!</p>
     </div>
 
     <section class="sample" aria-label="달력 샘플">
@@ -329,10 +350,17 @@ img { display: block; max-width: 100%; height: auto; }
 
     <section class="real" aria-label="실물 사진">
       <p class="real-title">실물은 이런 느낌이에요</p>
-      <figure class="real-photo">
-        <img src="image/cal-real.jpg" alt="2022, 2023 기목길 탁상 달력 실물 사진" loading="lazy" draggable="false">
-        <figcaption>2022, 2023 기목길 달력</figcaption>
-      </figure>
+      <div class="real-track" id="real-track">
+        <figure class="real-photo">
+          <img src="image/cal-real-2026.jpg" alt="책상 위에 세워둔 2026 기목길 탁상 달력 12월 실물 사진" loading="lazy" draggable="false">
+          <figcaption>2026 기목길 달력</figcaption>
+        </figure>
+        <figure class="real-photo">
+          <img src="image/cal-real.jpg" alt="2022, 2023 기목길 탁상 달력 실물 사진" loading="lazy" draggable="false">
+          <figcaption>2022, 2023 기목길 달력</figcaption>
+        </figure>
+      </div>
+      <div class="sample-dots" id="real-dots"></div>
       <p class="real-desc">작은 탁상 달력이에요.<br>한 달에 한 장씩 넘기며 계절에 맞는 그림을 만나보세요.</p>
     </section>
 
@@ -361,14 +389,19 @@ img { display: block; max-width: 100%; height: auto; }
         <label for="address">받으실 주소<span class="req">*</span></label>
         <p class="hint" id="address-hint">택배를 받을 수 있는 주소로 정확하게 적어주세요.</p>
         <textarea id="address" name="address" rows="2" maxlength="300" autocomplete="street-address" placeholder="도로명 주소, 동·호수까지 적어주세요" aria-describedby="address-hint"></textarea>
+        <label class="pickup pickup-inline">
+          <input type="checkbox" id="pickup">
+          <span>택배 말고 다른 방법으로 받고 싶어요 <span class="opt">(택배비 3,000원 제외)</span></span>
+        </label>
       </div>
 
       <div class="field">
         <span class="label">수량</span>
+        <p class="hint">한 번에 10개까지 주문할 수 있어요.</p>
         <div class="qty-row">
           <div class="qty">
             <button type="button" data-step="-1" aria-label="수량 줄이기">−</button>
-            <output id="qty-out" aria-live="polite">1</output>
+            <input id="qty-in" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" value="1" aria-label="수량" autocomplete="off">
             <button type="button" data-step="1" aria-label="수량 늘리기">+</button>
           </div>
           <div class="qty-amount" aria-live="polite">
@@ -378,11 +411,6 @@ img { display: block; max-width: 100%; height: auto; }
           </div>
         </div>
       </div>
-
-      <label class="pickup">
-        <input type="checkbox" id="pickup">
-        <span>택배 말고 다른 방법으로 받고 싶어요 <span class="opt">(택배비 3,000원 제외)</span></span>
-      </label>
 
       <div class="field">
         <label for="message">남길 말 <span class="opt" id="message-opt">(선택)</span><span class="req" id="message-req" hidden>*</span></label>
@@ -439,30 +467,44 @@ img { display: block; max-width: 100%; height: auto; }
   </main>
 
   <script>
+    // 예약 마감: 2026년 12월 16일(수) 밤 12시(한국 시간)가 지나면 마감 안내로 바뀌어요.
+    // 주소 끝에 #closed 를 붙이면 마감 화면을 미리 볼 수 있어요.
+    const CLOSE_AT = Date.parse('2026-12-17T00:00:00+09:00');
+    const isClosed = () => Date.now() >= CLOSE_AT || location.hash === '#closed';
+    function showClosed() {
+      document.querySelector('.reserve-title').innerHTML = '기린은 목이 길다 <span class="reserve-year">2027</span>';
+      ['.reserve-desc', '.reserve-deadline', '.sample', '.real', '#form-title', '#reserve-form', '#reserve-done']
+        .forEach(sel => { const el = document.querySelector(sel); if (el) el.hidden = true; });
+      document.getElementById('reserve-closed').hidden = false;
+    }
+    if (isClosed()) showClosed();
+    window.addEventListener('hashchange', () => { if (isClosed()) showClosed(); });
     // 예약 접수처: 구글 시트에 붙인 앱스크립트 웹 앱 주소. 만드는 방법은 apps-script/README.md 참고.
     // 비어 있으면 미리보기 모드(아무 데도 보내지 않음).
     const FORM_ENDPOINT = 'https://script.google.com/macros/s/AKfycbw1pR2GG-BOfHb2k4K2460hbghuFHCuO1pHHTPGsibbW20CIww6aP5tkktRvmPKbFziPg/exec';
     const PRICE = 13000, SHIPPING = 3000, MAX_QTY = 10;
 
-    // ---- 샘플 캐러셀
-    const track = document.getElementById('sample-track');
-    const dotsBox = document.getElementById('sample-dots');
-    const slides = [...track.children];
-    slides.forEach((_, i) => {
-      const d = document.createElement('button');
-      d.type = 'button';
-      d.setAttribute('aria-label', (i + 1) + '번째 샘플');
-      d.addEventListener('click', () => track.scrollTo({ left: track.clientWidth * i, behavior: 'smooth' }));
-      dotsBox.appendChild(d);
-    });
-    const dots = [...dotsBox.children];
-    const markDot = () => {
-      const i = Math.round(track.scrollLeft / track.clientWidth);
-      dots.forEach((d, k) => d.setAttribute('aria-current', k === i ? 'true' : 'false'));
-    };
-    track.addEventListener('scroll', markDot, { passive: true });
-    markDot();
-    track.addEventListener('contextmenu', e => { if (e.target.tagName === 'IMG') e.preventDefault(); });
+    // ---- 넘겨보는 사진(샘플 이미지, 실물 사진)
+    function setupCarousel(track, dotsBox, label) {
+      const slides = [...track.children];
+      slides.forEach((_, i) => {
+        const d = document.createElement('button');
+        d.type = 'button';
+        d.setAttribute('aria-label', (i + 1) + '번째 ' + label);
+        d.addEventListener('click', () => track.scrollTo({ left: track.clientWidth * i, behavior: 'smooth' }));
+        dotsBox.appendChild(d);
+      });
+      const dots = [...dotsBox.children];
+      const markDot = () => {
+        const i = Math.round(track.scrollLeft / track.clientWidth);
+        dots.forEach((d, k) => d.setAttribute('aria-current', k === i ? 'true' : 'false'));
+      };
+      track.addEventListener('scroll', markDot, { passive: true });
+      markDot();
+      track.addEventListener('contextmenu', e => { if (e.target.tagName === 'IMG') e.preventDefault(); });
+    }
+    setupCarousel(document.getElementById('sample-track'), document.getElementById('sample-dots'), '샘플');
+    setupCarousel(document.getElementById('real-track'), document.getElementById('real-dots'), '실물 사진');
 
     // ---- 폼
     const form = document.getElementById('reserve-form');
@@ -470,7 +512,7 @@ img { display: block; max-width: 100%; height: auto; }
     const nameEl = document.getElementById('name');
     const p1 = document.getElementById('phone1');
     const p2 = document.getElementById('phone2');
-    const qtyOut = document.getElementById('qty-out');
+    const qtyIn = document.getElementById('qty-in');
     const qtyBtns = form.querySelectorAll('.qty button');
     const won = n => n.toLocaleString('ko-KR') + '원';
     let qty = 1;
@@ -480,7 +522,8 @@ img { display: block; max-width: 100%; height: auto; }
     const amountOf = (q, pk) => PRICE * q + (pk ? 0 : SHIPPING);
     pickupEl.addEventListener('change', () => {
       const pk = pickupEl.checked;
-      document.getElementById('address-field').hidden = pk;
+      addressEl.disabled = pk;
+      document.getElementById('address-field').classList.toggle('is-off', pk);
       document.getElementById('message-opt').hidden = pk;
       document.getElementById('message-req').hidden = !pk;
       addressEl.classList.remove('invalid');
@@ -489,7 +532,7 @@ img { display: block; max-width: 100%; height: auto; }
     });
 
     function renderQty() {
-      qtyOut.textContent = qty;
+      if (document.activeElement !== qtyIn) qtyIn.value = qty;
       qtyBtns[0].disabled = qty <= 1;
       qtyBtns[1].disabled = qty >= MAX_QTY;
       const pk = pickupEl.checked;
@@ -499,8 +542,23 @@ img { display: block; max-width: 100%; height: auto; }
     }
     qtyBtns.forEach(btn => btn.addEventListener('click', () => {
       qty = Math.min(MAX_QTY, Math.max(1, qty + Number(btn.dataset.step)));
+      qtyIn.value = qty;
       renderQty();
     }));
+    // 수량 직접 입력: 숫자만, 비우거나 0이면 칸을 벗어날 때 1로
+    qtyIn.addEventListener('input', () => {
+      qtyIn.value = qtyIn.value.replace(/\D/g, '').slice(0, 2);
+      let n = parseInt(qtyIn.value, 10);
+      if (n > MAX_QTY) { n = MAX_QTY; qtyIn.value = n; }
+      if (n >= 1) { qty = n; renderQty(); }
+    });
+    qtyIn.addEventListener('blur', () => {
+      const n = parseInt(qtyIn.value, 10);
+      qty = n >= 1 ? Math.min(n, MAX_QTY) : 1;
+      qtyIn.value = qty;
+      renderQty();
+    });
+    qtyIn.addEventListener('focus', () => qtyIn.select());
     renderQty();
 
     // 연락처: 숫자만, 칸마다 네 자리, 다 차면 다음 칸으로
@@ -532,6 +590,7 @@ img { display: block; max-width: 100%; height: auto; }
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (isClosed()) { showClosed(); window.scrollTo(0, 0); return; }
       const name = nameEl.value.trim();
       if (!name) return showError('이름을 적어주세요.', nameEl);
       if (!/^\d{4}$/.test(p1.value)) return showError('연락처 가운데 네 자리를 적어주세요.', p1);
